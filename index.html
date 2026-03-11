@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      WysiWyg | A modern, lightweight, plugin-based WYSIWYG editor | Muhammad
+      Raj
+    </title>
+    <link rel="stylesheet" href="./dist/wysiwyg.min.css" />
+    <style>
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --bg: #fafafa;
+        --fg: #171717;
+        --fg-muted: #737373;
+        --border: #e5e5e5;
+        --border-strong: #d4d4d4;
+        --accent: #171717;
+        --accent-light: #f5f5f5;
+        --radius: 8px;
+        --radius-lg: 12px;
+        --font-sans:
+          "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          sans-serif;
+        --font-mono: "SF Mono", "Monaco", "Inconsolata", monospace;
+      }
+
+      @font-face {
+        font-family: "Inter";
+        src: local("Inter");
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: var(--font-sans);
+        background: var(--bg);
+        color: var(--fg);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* Navigation */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(250, 250, 250, 0.8);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--fg);
+        text-decoration: none;
+        letter-spacing: -0.02em;
+      }
+
+      .logo-mark {
+        width: 28px;
+        height: 28px;
+        background: var(--fg);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo-mark svg {
+        width: 16px;
+        height: 16px;
+        color: white;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 32px;
+      }
+
+      .nav-link {
+        font-size: 14px;
+        color: var(--fg-muted);
+        text-decoration: none;
+        transition: color 0.15s;
+      }
+
+      .nav-link:hover {
+        color: var(--fg);
+      }
+
+      .nav-cta {
+        padding: 8px 16px;
+        background: var(--fg);
+        color: white;
+        font-size: 13px;
+        font-weight: 500;
+        text-decoration: none;
+        border-radius: var(--radius);
+        transition: opacity 0.15s;
+      }
+
+      .nav-cta:hover {
+        opacity: 0.8;
+      }
+
+      /* Hero */
+      .hero {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 80px 24px 40px;
+        text-align: center;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 100px;
+        font-size: 12px;
+        color: var(--fg-muted);
+        margin-bottom: 24px;
+      }
+
+      .badge-dot {
+        width: 6px;
+        height: 6px;
+        background: #22c55e;
+        border-radius: 50%;
+      }
+
+      h1 {
+        font-size: 64px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        margin-bottom: 20px;
+      }
+
+      h1 span {
+        color: var(--fg-muted);
+      }
+
+      .subtitle {
+        font-size: 18px;
+        color: var(--fg-muted);
+        max-width: 480px;
+        margin: 0 auto 32px;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 24px;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        border-radius: var(--radius);
+        transition: all 0.15s;
+        cursor: pointer;
+        border: none;
+      }
+
+      .btn-dark {
+        background: var(--fg);
+        color: white;
+      }
+
+      .btn-dark:hover {
+        opacity: 0.8;
+      }
+
+      .btn-light {
+        background: white;
+        color: var(--fg);
+        border: 1px solid var(--border);
+      }
+
+      .btn-light:hover {
+        border-color: var(--border-strong);
+      }
+
+      /* Editor Section */
+      .editor-section {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px 24px 80px;
+      }
+
+      .editor-wrapper {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      }
+
+      .editor-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 16px;
+        border-bottom: 1px solid var(--border);
+        background: var(--bg);
+      }
+
+      .window-controls {
+        display: flex;
+        gap: 6px;
+      }
+
+      .window-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+
+      .window-dot.red {
+        background: #ff5f56;
+      }
+      .window-dot.yellow {
+        background: #ffbd2e;
+      }
+      .window-dot.green {
+        background: #27c93f;
+      }
+
+      .window-title {
+        flex: 1;
+        text-align: center;
+        font-size: 13px;
+        color: var(--fg-muted);
+      }
+
+      /* Stats */
+      .stats {
+        display: flex;
+        justify-content: center;
+        gap: 64px;
+        padding: 60px 24px;
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .stat {
+        text-align: center;
+      }
+
+      .stat-value {
+        font-size: 32px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--fg);
+      }
+
+      .stat-label {
+        font-size: 13px;
+        color: var(--fg-muted);
+        margin-top: 4px;
+      }
+
+      /* Features */
+      .section {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 120px 24px;
+      }
+
+      .section-header {
+        max-width: 600px;
+        margin-bottom: 64px;
+      }
+
+      .section-tag {
+        font-size: 12px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--fg-muted);
+        margin-bottom: 12px;
+      }
+
+      .section-title {
+        font-size: 40px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        margin-bottom: 16px;
+      }
+
+      .section-desc {
+        font-size: 16px;
+        color: var(--fg-muted);
+        line-height: 1.6;
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1px;
+        background: var(--border);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .feature {
+        background: white;
+        padding: 40px;
+      }
+
+      .feature-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--accent-light);
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+      }
+
+      .feature-icon svg {
+        width: 20px;
+        height: 20px;
+        color: var(--fg);
+      }
+
+      .feature-title {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .feature-desc {
+        font-size: 14px;
+        color: var(--fg-muted);
+        line-height: 1.5;
+      }
+
+      /* Documentation Section */
+      .docs-section {
+        background: var(--fg);
+        color: white;
+        padding: 120px 24px;
+      }
+
+      .docs-inner {
+        max-width: 900px;
+        margin: 0 auto;
+      }
+
+      .docs-header {
+        text-align: center;
+        margin-bottom: 48px;
+      }
+
+      .docs-tag {
+        font-size: 12px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #a3a3a3;
+        margin-bottom: 12px;
+      }
+
+      .docs-title {
+        font-size: 40px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin-bottom: 16px;
+      }
+
+      .docs-desc {
+        font-size: 16px;
+        color: #a3a3a3;
+        max-width: 500px;
+        margin: 0 auto;
+      }
+
+      .docs-tabs {
+        display: flex;
+        gap: 2px;
+        padding: 2px;
+        background: #262626;
+        border-radius: var(--radius);
+        margin-bottom: 24px;
+      }
+
+      .docs-tab {
+        flex: 1;
+        padding: 12px 20px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #a3a3a3;
+        background: transparent;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .docs-tab:hover {
+        color: white;
+      }
+
+      .docs-tab.active {
+        color: white;
+        background: #404040;
+      }
+
+      .docs-panel {
+        display: none;
+      }
+
+      .docs-panel.active {
+        display: block;
+      }
+
+      .docs-block {
+        background: #171717;
+        border: 1px solid #262626;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+
+      .docs-block-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: #262626;
+        border-bottom: 1px solid #333;
+      }
+
+      .docs-block-title {
+        font-size: 13px;
+        font-weight: 500;
+        color: #a3a3a3;
+      }
+
+      .copy-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+        color: #a3a3a3;
+        background: transparent;
+        border: 1px solid #404040;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .copy-btn:hover {
+        color: white;
+        border-color: #525252;
+      }
+
+      .docs-block-body {
+        padding: 24px;
+        overflow-x: auto;
+      }
+
+      .docs-block-body pre {
+        margin: 0;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        line-height: 1.8;
+        color: #e5e5e5;
+      }
+
+      .docs-steps {
+        margin-top: 24px;
+        padding-top: 24px;
+        border-top: 1px solid #262626;
+      }
+
+      .docs-step {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .docs-step-num {
+        width: 24px;
+        height: 24px;
+        background: #262626;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        color: #a3a3a3;
+      }
+
+      .docs-step-content {
+        flex: 1;
+      }
+
+      .docs-step-title {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+
+      .docs-step-desc {
+        font-size: 13px;
+        color: #a3a3a3;
+        line-height: 1.5;
+      }
+
+      .code-kw {
+        color: #c084fc;
+      }
+      .code-str {
+        color: #86efac;
+      }
+      .code-cmt {
+        color: #737373;
+      }
+      .code-fn {
+        color: #60a5fa;
+      }
+
+      /* Comparison */
+      .comparison-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+
+      .comparison-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 32px;
+      }
+
+      .comparison-card.dim {
+        opacity: 0.6;
+      }
+
+      .comparison-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .comparison-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .comparison-icon.primary {
+        background: var(--fg);
+        color: white;
+      }
+
+      .comparison-icon.secondary {
+        background: var(--accent-light);
+        color: var(--fg-muted);
+      }
+
+      .comparison-title {
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .comparison-list {
+        list-style: none;
+      }
+
+      .comparison-list li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        font-size: 14px;
+        color: var(--fg-muted);
+      }
+
+      .comparison-list .check {
+        color: #22c55e;
+      }
+      .comparison-list .cross {
+        color: #ef4444;
+      }
+
+      /* Plugins */
+      .plugin-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .plugin-item {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 24px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+
+      .plugin-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--accent-light);
+        border-radius: var(--radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .plugin-icon svg {
+        width: 20px;
+        height: 20px;
+        color: var(--fg);
+      }
+
+      .plugin-info {
+        flex: 1;
+      }
+
+      .plugin-name {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+
+      .plugin-desc {
+        font-size: 13px;
+        color: var(--fg-muted);
+      }
+
+      .plugin-toggle {
+        width: 40px;
+        height: 22px;
+        background: var(--fg);
+        border-radius: 11px;
+        position: relative;
+      }
+
+      .plugin-toggle::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        right: 2px;
+        width: 18px;
+        height: 18px;
+        background: white;
+        border-radius: 50%;
+      }
+
+      /* CTA */
+      .cta-section {
+        background: var(--fg);
+        color: white;
+        text-align: center;
+        padding: 120px 24px;
+      }
+
+      .cta-title {
+        font-size: 40px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin-bottom: 16px;
+      }
+
+      .cta-desc {
+        font-size: 16px;
+        color: #a3a3a3;
+        margin-bottom: 32px;
+      }
+
+      /* Footer */
+      footer {
+        padding: 40px 24px;
+        border-top: 1px solid var(--border);
+      }
+
+      .footer-inner {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .footer-links {
+        display: flex;
+        gap: 24px;
+      }
+
+      .footer-links a {
+        font-size: 13px;
+        color: var(--fg-muted);
+        text-decoration: none;
+        transition: color 0.15s;
+      }
+
+      .footer-links a:hover {
+        color: var(--fg);
+      }
+
+      /* Responsive */
+      @media (max-width: 900px) {
+        h1 {
+          font-size: 40px;
+        }
+        .features-grid {
+          grid-template-columns: 1fr;
+        }
+        .comparison-grid {
+          grid-template-columns: 1fr;
+        }
+        .stats {
+          flex-direction: column;
+          gap: 32px;
+        }
+        .docs-tabs {
+          flex-direction: column;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .nav-links {
+          display: none;
+        }
+        h1 {
+          font-size: 32px;
+        }
+        .btn-group {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Nav -->
+    <nav class="nav">
+      <div class="nav-inner">
+        <a href="https://github.com/iamajraj/wysiwyg-editor" class="logo">
+          <div class="logo-mark">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+          </div>
+          WysiWyg
+        </a>
+        <div class="nav-links">
+          <a href="#features" class="nav-link">Features</a>
+          <a href="#docs" class="nav-link">Docs</a>
+          <a href="#plugins" class="nav-link">Plugins</a>
+          <a href="https://github.com/iamajraj/wysiwyg-editor" class="nav-cta"
+            >Download</a
+          >
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        v0.1 is now available
+      </div>
+      <h1>The editor that<br /><span>just works.</span></h1>
+      <p class="subtitle">
+        A modern WYSIWYG editor with zero dependencies. Drop it in and go.
+      </p>
+      <div class="btn-group">
+        <a href="#docs" class="btn btn-dark">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Download v0.1
+        </a>
+        <a href="#try" class="btn btn-light">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <polygon points="10 8 16 12 10 16 10 8" />
+          </svg>
+          Try Demo
+        </a>
+      </div>
+    </section>
+
+    <!-- Editor -->
+    <section class="editor-section" id="try">
+      <div class="editor-wrapper">
+        <div class="editor-header">
+          <div class="window-controls">
+            <div class="window-dot red"></div>
+            <div class="window-dot yellow"></div>
+            <div class="window-dot green"></div>
+          </div>
+          <span class="window-title">Editor Demo</span>
+        </div>
+        <div id="editor"></div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value">0</div>
+        <div class="stat-label">Dependencies</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">12KB</div>
+        <div class="stat-label">Minified</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">60fps</div>
+        <div class="stat-label">Performance</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">100%</div>
+        <div class="stat-label">TypeScript</div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="section-header">
+        <div class="section-tag">Features</div>
+        <h2 class="section-title">Everything you need.</h2>
+        <p class="section-desc">
+          Focused on essentials. No bloat, no unnecessary features. Just a solid
+          editor that works.
+        </p>
+      </div>
+      <div class="features-grid">
+        <div class="feature">
+          <div class="feature-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
+              />
+            </svg>
+          </div>
+          <h3 class="feature-title">Zero Dependencies</h3>
+          <p class="feature-desc">
+            Pure vanilla JavaScript. No jQuery, no frameworks, no overhead.
+          </p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <line x1="3" y1="9" x2="21" y2="9" />
+              <line x1="9" y1="21" x2="9" y2="9" />
+            </svg>
+          </div>
+          <h3 class="feature-title">Plugin System</h3>
+          <p class="feature-desc">
+            Extend with custom plugins. Tables, colors, fullscreen, and more.
+          </p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+          </div>
+          <h3 class="feature-title">Clean HTML</h3>
+          <p class="feature-desc">
+            Semantic markup without inline styles or unnecessary divs.
+          </p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path
+                d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"
+              />
+            </svg>
+          </div>
+          <h3 class="feature-title">Cross-Browser</h3>
+          <p class="feature-desc">
+            Works in Chrome, Firefox, Safari, and Edge. No polyfills.
+          </p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="16" y1="13" x2="8" y2="13" />
+              <line x1="16" y1="17" x2="8" y2="17" />
+              <polyline points="10 9 9 9 8 9" />
+            </svg>
+          </div>
+          <h3 class="feature-title">TypeScript</h3>
+          <p class="feature-desc">
+            Fully typed. Great autocompletion and type safety out of the box.
+          </p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+          </div>
+          <h3 class="feature-title">Fast</h3>
+          <p class="feature-desc">
+            12KB minified. Loads instantly and stays fast at any scale.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Documentation with Tabs -->
+    <section class="docs-section" id="docs">
+      <div class="docs-inner">
+        <div class="docs-header">
+          <div class="docs-tag">Documentation</div>
+          <h2 class="docs-title">Get started in seconds.</h2>
+          <p class="docs-desc">
+            No build step required. Drop the files in and you're ready to go.
+          </p>
+        </div>
+
+        <div class="docs-tabs">
+          <button class="docs-tab active" data-tab="basic">Basic Usage</button>
+          <button class="docs-tab" data-tab="plugins">With Plugins</button>
+          <button class="docs-tab" data-tab="advanced">Advanced</button>
+        </div>
+
+        <!-- Basic Usage Panel -->
+        <div class="docs-panel active" id="panel-basic">
+          <div class="docs-block">
+            <div class="docs-block-header">
+              <span class="docs-block-title">HTML</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <div class="docs-block-body">
+              <pre><span class="code-cmt">&lt;!-- 1. Include the CSS --&gt;</span>
+<span class="code-kw">&lt;link</span> <span class="code-fn">rel</span>=<span class="code-str">"stylesheet"</span> <span class="code-fn">href</span>=<span class="code-str">"dist/wysiwyg.min.css"</span><span class="code-kw">&gt;</span>
+
+<span class="code-cmt">&lt;!-- 2. Create a container --&gt;</span>
+<span class="code-kw">&lt;div</span> <span class="code-fn">id</span>=<span class="code-str">"editor"</span><span class="code-kw">&gt;&lt;/div&gt;</span>
+
+<span class="code-cmt">&lt;!-- 3. Include the JavaScript --&gt;</span>
+<span class="code-kw">&lt;script</span> <span class="code-fn">src</span>=<span class="code-str">"dist/wysiwyg.min.js"</span><span class="code-kw">&gt;&lt;/script&gt;</span>
+
+<span class="code-cmt">&lt;!-- 4. Initialize --&gt;</span>
+<span class="code-kw">&lt;script&gt;</span>
+  <span class="code-kw">const</span> editor = <span class="code-kw">new</span> <span class="code-fn">WysiWygEditor</span>(<span class="code-str">'#editor'</span>, {
+    <span class="code-fn">height</span>: <span class="code-str">'400px'</span>,
+    <span class="code-fn">placeholder</span>: <span class="code-str">'Start typing...'</span>
+  });
+<span class="code-kw">&lt;/script&gt;</span></pre>
+            </div>
+          </div>
+          <div class="docs-steps">
+            <div class="docs-step">
+              <div class="docs-step-num">1</div>
+              <div class="docs-step-content">
+                <div class="docs-step-title">Download the files</div>
+                <div class="docs-step-desc">
+                  Get wysiwyg.min.js and wysiwyg.css from the dist folder
+                </div>
+              </div>
+            </div>
+            <div class="docs-step">
+              <div class="docs-step-num">2</div>
+              <div class="docs-step-content">
+                <div class="docs-step-title">Include in your HTML</div>
+                <div class="docs-step-desc">
+                  Add the CSS in your head and the JS before closing body tag
+                </div>
+              </div>
+            </div>
+            <div class="docs-step">
+              <div class="docs-step-num">3</div>
+              <div class="docs-step-content">
+                <div class="docs-step-title">Create and initialize</div>
+                <div class="docs-step-desc">
+                  Add a container div and create a new WysiWygEditor instance
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- With Plugins Panel -->
+        <div class="docs-panel" id="panel-plugins">
+          <div class="docs-block">
+            <div class="docs-block-header">
+              <span class="docs-block-title">HTML</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <div class="docs-block-body">
+              <pre><span class="code-cmt">&lt;!-- Include core and plugins --&gt;</span>
+<span class="code-kw">&lt;link</span> <span class="code-fn">rel</span>=<span class="code-str">"stylesheet"</span> <span class="code-fn">href</span>=<span class="code-str">"dist/wysiwyg.min.css"</span><span class="code-kw">&gt;</span>
+
+<span class="code-kw">&lt;div</span> <span class="code-fn">id</span>=<span class="code-str">"editor"</span><span class="code-kw">&gt;&lt;/div&gt;</span>
+
+<span class="code-cmt">&lt;!-- Load core --&gt;</span>
+<span class="code-kw">&lt;script</span> <span class="code-fn">src</span>=<span class="code-str">"dist/wysiwyg.min.js"</span><span class="code-kw">&gt;&lt;/script&gt;</span>
+
+<span class="code-cmt">&lt;!-- Load plugins --&gt;</span>
+<span class="code-kw">&lt;script</span> <span class="code-fn">src</span>=<span class="code-str">"dist/plugins/table.min.js"</span><span class="code-kw">&gt;&lt;/script&gt;</span>
+<span class="code-kw">&lt;script</span> <span class="code-fn">src</span>=<span class="code-str">"dist/plugins/color.min.js"</span><span class="code-kw">&gt;&lt;/script&gt;</span>
+
+<span class="code-kw">&lt;script&gt;</span>
+  <span class="code-cmt">// Initialize with plugins</span>
+  <span class="code-kw">const</span> editor = <span class="code-kw">new</span> <span class="code-fn">WysiWygEditor</span>(<span class="code-str">'#editor'</span>, {
+    <span class="code-fn">height</span>: <span class="code-str">'400px'</span>,
+    <span class="code-fn">toolbar</span>: [
+      <span class="code-str">'bold'</span>, <span class="code-str">'italic'</span>, <span class="code-str">'|'</span>,
+      <span class="code-str">'heading'</span>, <span class="code-str">'|'</span>,
+      <span class="code-str">'ul'</span>, <span class="code-str">'ol'</span>, <span class="code-str">'|'</span>,
+      <span class="code-str">'link'</span>, <span class="code-str">'image'</span>, <span class="code-str">'|'</span>,
+      <span class="code-str">'code'</span>, <span class="code-str">'quote'</span>
+    ],
+    <span class="code-fn">plugins</span>: [
+      <span class="code-fn">(editor)</span> => <span class="code-kw">new</span> <span class="code-fn">TablePlugin</span>().<span class="code-fn">init</span>(editor),
+      <span class="code-fn">(editor)</span> => <span class="code-kw">new</span> <span class="code-fn">ColorPlugin</span>().<span class="code-fn">init</span>(editor)
+    ]
+  });
+<span class="code-kw">&lt;/script&gt;</span></pre>
+            </div>
+          </div>
+          <div class="docs-steps">
+            <div class="docs-step">
+              <div class="docs-step-num">1</div>
+              <div class="docs-step-content">
+                <div class="docs-step-title">Load plugin files</div>
+                <div class="docs-step-desc">
+                  Include plugin scripts after the core editor
+                </div>
+              </div>
+            </div>
+            <div class="docs-step">
+              <div class="docs-step-num">2</div>
+              <div class="docs-step-content">
+                <div class="docs-step-title">Add to plugins array</div>
+                <div class="docs-step-desc">
+                  Pass plugin instances in the options.plugins array
+                </div>
+              </div>
+            </div>
+            <div class="docs-step">
+              <div class="docs-step-num">3</div>
+              <div class="docs-step-content">
+                <div class="docs-step-title">Customize toolbar</div>
+                <div class="docs-step-desc">
+                  Add plugin commands to your toolbar configuration
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Advanced Panel -->
+        <div class="docs-panel" id="panel-advanced">
+          <div class="docs-block">
+            <div class="docs-block-header">
+              <span class="docs-block-title">JavaScript</span>
+              <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+            </div>
+            <div class="docs-block-body">
+              <pre><span class="code-cmt">// Full configuration</span>
+<span class="code-kw">const</span> editor = <span class="code-kw">new</span> <span class="code-fn">WysiWygEditor</span>(<span class="code-str">'#editor'</span>, {
+  <span class="code-cmt">// Dimensions</span>
+  <span class="code-fn">height</span>: <span class="code-str">'500px'</span>,
+  
+  <span class="code-cmt">// Placeholder text</span>
+  <span class="code-fn">placeholder</span>: <span class="code-str">'Start writing your story...'</span>,
+  
+  <span class="code-cmt">// Custom toolbar - use '|' for separators</span>
+  <span class="code-fn">toolbar</span>: [
+    <span class="code-str">'bold'</span>, <span class="code-str">'italic'</span>, <span class="code-str">'underline'</span>, <span class="code-str">'strikethrough'</span>, <span class="code-str">'|'</span>,
+    <span class="code-str">'heading'</span>, <span class="code-str">'|'</span>,
+    <span class="code-str">'ul'</span>, <span class="code-str">'ol'</span>, <span class="code-str">'|'</span>,
+    <span class="code-str">'link'</span>, <span class="code-str">'image'</span>, <span class="code-str">'|'</span>,
+    <span class="code-str">'alignLeft'</span>, <span class="code-str">'alignCenter'</span>, <span class="code-str">'alignRight'</span>, <span class="code-str">'|'</span>,
+    <span class="code-str">'code'</span>, <span class="code-str">'quote'</span>, <span class="code-str">'|'</span>,
+    <span class="code-str">'undo'</span>, <span class="code-str">'redo'</span>
+  ],
+  
+  <span class="code-cmt">// Event callbacks</span>
+  <span class="code-fn">onChange</span>: <span class="code-fn">(content)</span> => {
+    console.<span class="code-fn">log</span>(<span class="code-str">'Content changed:'</span>, content);
+  },
+  
+  <span class="code-cmt">// Custom plugins</span>
+  <span class="code-fn">plugins</span>: []
+});
+
+<span class="code-cmt">// API Methods</span>
+editor.<span class="code-fn">getContent</span>();     <span class="code-cmt">// Get HTML</span>
+editor.<span class="code-fn">setContent</span>(html); <span class="code-cmt">// Set HTML</span>
+editor.<span class="code-fn">getText</span>();        <span class="code-cmt">// Get plain text</span>
+editor.<span class="code-fn">focus</span>();          <span class="code-cmt">// Focus editor</span>
+editor.<span class="code-fn">destroy</span>();        <span class="code-cmt">// Clean up</span>
+
+<span class="code-cmt">// Event listeners</span>
+editor.<span class="code-fn">on</span>(<span class="code-str">'change'</span>, <span class="code-fn">(e)</span> => console.<span class="code-fn">log</span>(e.detail));
+editor.<span class="code-fn">on</span>(<span class="code-str">'focus'</span>, <span class="code-fn">(e)</span> => console.<span class="code-fn">log</span>(<span class="code-str">'Focused'</span>));
+editor.<span class="code-fn">on</span>(<span class="code-str">'blur'</span>, <span class="code-fn">(e)</span> => console.<span class="code-fn">log</span>(<span class="code-str">'Blurred'</span>));</pre>
+            </div>
+          </div>
+          <div class="docs-steps">
+            <div class="docs-step">
+              <div class="docs-step-num">1</div>
+              <div class="docs-step-content">
+                <div class="docs-step-title">Full configuration</div>
+                <div class="docs-step-desc">
+                  Customize every aspect: height, toolbar, callbacks, and more
+                </div>
+              </div>
+            </div>
+            <div class="docs-step">
+              <div class="docs-step-num">2</div>
+              <div class="docs-step-content">
+                <div class="docs-step-title">Use the API</div>
+                <div class="docs-step-desc">
+                  Programmatically control the editor with methods
+                </div>
+              </div>
+            </div>
+            <div class="docs-step">
+              <div class="docs-step-num">3</div>
+              <div class="docs-step-content">
+                <div class="docs-step-title">Listen to events</div>
+                <div class="docs-step-desc">
+                  React to changes, focus, blur, and command execution
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison -->
+    <section class="section">
+      <div class="section-header">
+        <div class="section-tag">Comparison</div>
+        <h2 class="section-title">See the difference.</h2>
+      </div>
+      <div class="comparison-grid">
+        <div class="comparison-card">
+          <div class="comparison-header">
+            <div class="comparison-icon primary">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <span class="comparison-title">WysiWyg</span>
+          </div>
+          <ul class="comparison-list">
+            <li><span class="check">✓</span> 12KB minified</li>
+            <li><span class="check">✓</span> Zero dependencies</li>
+            <li><span class="check">✓</span> Plugin architecture</li>
+            <li><span class="check">✓</span> Clean HTML output</li>
+            <li><span class="check">✓</span> Simple API</li>
+          </ul>
+        </div>
+        <div class="comparison-card dim">
+          <div class="comparison-header">
+            <div class="comparison-icon secondary">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </div>
+            <span class="comparison-title">Others</span>
+          </div>
+          <ul class="comparison-list">
+            <li><span class="cross">✕</span> 200KB+ bundles</li>
+            <li><span class="cross">✕</span> Heavy frameworks</li>
+            <li><span class="cross">✕</span> Monolithic design</li>
+            <li><span class="cross">✕</span> Inline styles</li>
+            <li><span class="cross">✕</span> Complex config</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plugins -->
+    <section class="section" id="plugins">
+      <div class="section-header">
+        <div class="section-tag">Plugins</div>
+        <h2 class="section-title">Built for customization.</h2>
+        <p class="section-desc">Start minimal. Add what you need.</p>
+      </div>
+      <div class="plugin-list">
+        <div class="plugin-item">
+          <div class="plugin-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <line x1="3" y1="9" x2="21" y2="9" />
+              <line x1="9" y1="21" x2="9" y2="9" />
+            </svg>
+          </div>
+          <div class="plugin-info">
+            <div class="plugin-name">Table Plugin</div>
+            <div class="plugin-desc">Insert and edit tables with ease</div>
+          </div>
+          <div class="plugin-toggle"></div>
+        </div>
+        <div class="plugin-item">
+          <div class="plugin-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </div>
+          <div class="plugin-info">
+            <div class="plugin-name">Color Picker</div>
+            <div class="plugin-desc">Text and background colors</div>
+          </div>
+          <div class="plugin-toggle"></div>
+        </div>
+        <div class="plugin-item">
+          <div class="plugin-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"
+              />
+            </svg>
+          </div>
+          <div class="plugin-info">
+            <div class="plugin-name">Fullscreen</div>
+            <div class="plugin-desc">Distraction-free writing</div>
+          </div>
+          <div class="plugin-toggle"></div>
+        </div>
+        <div class="plugin-item">
+          <div class="plugin-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+          </div>
+          <div class="plugin-info">
+            <div class="plugin-name">Code Highlight</div>
+            <div class="plugin-desc">Syntax highlighting</div>
+          </div>
+          <div class="plugin-toggle"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section">
+      <h2 class="cta-title">Ready to start?</h2>
+      <p class="cta-desc">Download and drop it in. No build step required.</p>
+      <div class="btn-group">
+        <a
+          href="https://github.com/iamajraj/wysiwyg-editor"
+          class="btn"
+          style="background: white; color: var(--fg)"
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Download v0.1
+        </a>
+        <a
+          href="https://github.com/iamajraj/wysiwyg-editor"
+          class="btn"
+          style="
+            background: transparent;
+            color: white;
+            border: 1px solid #404040;
+          "
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"
+            />
+          </svg>
+          View on GitHub
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-inner">
+        <span style="font-size: 13px; color: var(--fg-muted)"
+          >&copy;
+          <a href="https://github.com/iamajraj" style="color: black"
+            >Muhammad Raj</a
+          >
+          | MIT License</span
+        >
+        <div class="footer-links">
+          <a href="https://github.com/iamajraj/wysiwyg-editor">Docs</a>
+          <a href="https://github.com/iamajraj/wysiwyg-editor">GitHub</a>
+          <a href="https://github.com/iamajraj/wysiwyg-editor">Twitter</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Scripts - Using minified dist versions -->
+    <script src="./dist/wysiwyg.min.js"></script>
+    <script src="./dist/wysiwyg-plugin.min.js"></script>
+    <script src="./dist/plugins/table.min.js"></script>
+    <script src="./dist/plugins/color.min.js"></script>
+    <script src="./dist/plugins/fullscreen.min.js"></script>
+
+    <script>
+      // Initialize Editor with plugins
+      const editor = new WysiWygEditor("#editor", {
+        height: "400px",
+        placeholder:
+          "Try it out. Select text to format, insert tables, and more...",
+        toolbar: [
+          "bold",
+          "italic",
+          "underline",
+          "strikethrough",
+          "|",
+          "heading",
+          "|",
+          "ul",
+          "ol",
+          "|",
+          "link",
+          "image",
+          "|",
+          "alignLeft",
+          "alignCenter",
+          "alignRight",
+          "|",
+          "code",
+          "quote",
+          "|",
+          "insertTable",
+          "textColor",
+          "bgColor",
+          "fullscreen",
+          "|",
+          "undo",
+          "redo",
+        ],
+        plugins: [
+          (editor) => new TablePlugin().init(editor),
+          (editor) => new ColorPlugin().init(editor),
+          (editor) => new FullscreenPlugin().init(editor),
+        ],
+      });
+
+      editor.setContent(`
+      <h2>Welcome to WysiWyg</h2>
+      <p>This is a <strong>modern</strong>, <em>lightweight</em> WYSIWYG editor with <u>zero dependencies</u> and a <strong>plugin system</strong>.</p>
+      <p>Features you'll love:</p>
+      <ul>
+        <li>Clean, semantic HTML output</li>
+        <li><strong>Plugin-based architecture</strong> - Tables, colors, fullscreen</li>
+        <li>Keyboard shortcuts (try Ctrl+B, Ctrl+I)</li>
+        <li>Lightning fast performance</li>
+      </ul>
+      <p>Try the <strong>Table Plugin</strong> - click the table icon in the toolbar!</p>
+    `);
+
+      // Tab switching
+      document.querySelectorAll(".docs-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document
+            .querySelectorAll(".docs-tab")
+            .forEach((t) => t.classList.remove("active"));
+          document
+            .querySelectorAll(".docs-panel")
+            .forEach((p) => p.classList.remove("active"));
+
+          tab.classList.add("active");
+          document
+            .getElementById("panel-" + tab.dataset.tab)
+            .classList.add("active");
+        });
+      });
+
+      // Copy code functionality
+      function copyCode(btn) {
+        const code = btn.closest(".docs-block").querySelector("pre").innerText;
+        navigator.clipboard.writeText(code).then(() => {
+          const original = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = original), 2000);
+        });
+      }
+    </script>
+  </body>
+</html>

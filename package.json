@@ -1,0 +1,25 @@
+{
+  "name": "wysiwyg-editor",
+  "version": "0.1.0",
+  "description": "A modern, lightweight, plugin-based WYSIWYG editor",
+  "main": "dist/wysiwyg.min.js",
+  "type": "module",
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "npx serve ./"
+  },
+  "keywords": [
+    "wysiwyg",
+    "editor",
+    "rich-text"
+  ],
+  "author": "Muhammad Raj",
+  "license": "MIT",
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^15",
+    "@rollup/plugin-terser": "^0.4",
+    "cssnano": "^7",
+    "rollup": "^4",
+    "rollup-plugin-postcss": "^4"
+  }
+}
